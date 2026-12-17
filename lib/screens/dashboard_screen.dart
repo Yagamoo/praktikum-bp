@@ -2,21 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:smart_laundry_2590/screens/owner_dashboard.dart';
 import 'package:smart_laundry_2590/screens/profile_screen.dart';
 import 'package:smart_laundry_2590/screens/staff_dashboard.dart';
+
 class DashboardScreen extends StatefulWidget {
   final String role;
 
-  const DashboardScreen({
-    super.key,
-    required this.role,
-  });
+  const DashboardScreen({super.key, required this.role});
 
   @override
-  State<DashboardScreen> createState() =>
-  _DashboardScreenState();
+  State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-
   int selectedIndex = 0;
 
   @override
@@ -24,29 +20,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final bool isOwner = widget.role == 'Owner';
 
     final List<Widget> pages = [
-    isOwner
-    ? const OwnerDashboard()
-    : const StaffDashboard(),
+      isOwner ? const OwnerDashboard() : const StaffDashboard(),
 
-    const Center(
-      child: Text('Halaman Transaksi'),
-    ),
+      const Center(child: Text('Halaman Transaksi')),
 
-    const Center(
-      child: Text('Halaman Stok'),
-    ),
+      const Center(child: Text('Halaman Stok')),
 
-    isOwner
-    ? const Center(
-      child: Text('Halaman Keuangan'),
-    )
-    : const ProfileScreen(),
+      isOwner
+          ? const Center(child: Text('Halaman Keuangan'))
+          : const ProfileScreen(),
     ];
 
     return Scaffold(
-      body: SafeArea(
-        child: pages[selectedIndex],
-      ),
+      body: SafeArea(child: pages[selectedIndex]),
 
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedIndex,
@@ -75,14 +61,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
 
           NavigationDestination(
-            icon: Icon(
-              isOwner
-              ? Icons.bar_chart
-              : Icons.person_outline,
-            ),
-            label: isOwner
-            ? 'Keuangan'
-            : 'Profil',
+            icon: Icon(isOwner ? Icons.bar_chart : Icons.person_outline),
+            label: isOwner ? 'Keuangan' : 'Profil',
           ),
         ],
       ),

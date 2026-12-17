@@ -1,7 +1,9 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import 'package:smart_laundry_2590/screens/dashboard.dart';
+import 'package:smart_laundry_2590/screens/dashboard_screen.dart';
 import 'package:smart_laundry_2590/screens/owner_dashboard.dart';
+import 'package:smart_laundry_2590/screens/dashboard_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -47,16 +49,25 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!form.validate()) return;
 
     final email = _emailController.text.trim().toLowerCase();
-    final password =
-    _passwordController.text.trim().toLowerCase();
+    final password = _passwordController.text;
+
+    String? role;
 
     if (email == 'iqbal@gmail.com' && password == '12345') {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const OwnerDashboard()),
-    );
-    return;
+      role = 'Owner';
+    } else if (email == 'jihan@gmail.com' && password == '12345') {
+      role = 'Staff';
+    }
+
+    if (role != null) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => DashboardScreen(role: role!)),
+      );
     } else {
-      setState(() => _credentialsError = 'Email atau kata sandi salah.');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Email atau password salah')),
+      );
     }
   }
 
@@ -80,8 +91,7 @@ class _LoginScreenState extends State<LoginScreen> {
       suffixIcon: action,
       filled: true,
       fillColor: const Color(0xFFFCFDFF),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16,
-      vertical: 17),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
       border: border,
       enabledBorder: border,
       focusedBorder: border.copyWith(
@@ -102,43 +112,41 @@ class _LoginScreenState extends State<LoginScreen> {
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final gapScale = (constraints.maxHeight /
-                970).clamp(0.45, 1.0);
+                final gapScale = (constraints.maxHeight / 970).clamp(0.45, 1.0);
                 final headlineSize = math
-                .min(40.0, (constraints.maxWidth - 36) / 7.8)
-                .clamp(22.0, 40.0)
-                .toDouble();
+                    .min(40.0, (constraints.maxWidth - 36) / 7.8)
+                    .clamp(22.0, 40.0)
+                    .toDouble();
 
                 return SingleChildScrollView(
                   keyboardDismissBehavior:
-                  ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: EdgeInsets.fromLTRB(18, 113 * gapScale,
-                  18, 32),
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: EdgeInsets.fromLTRB(18, 113 * gapScale, 18, 32),
                   child: Center(
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth:
-                      380),
+                      constraints: const BoxConstraints(maxWidth: 380),
                       child: AutofillGroup(
                         child: Form(
                           key: _formKey,
                           child: Column(
-
-                            crossAxisAlignment:
-                            CrossAxisAlignment.stretch,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Center(
-                              child: Image.asset(
-                                'lib/assets/logo.png',
-                                width: 76,
-                                height: 77,
-                              ),
+                                child: Image.asset(
+                                  'lib/assets/logo.png',
+
+                                  width: 76,
+                                  height: 77,
+                                ),
                               ),
 
                               const Text(
                                 'SmartLaundry',
+
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: Color(0xFF093A9F),
+
                                   fontSize: 33,
                                   fontWeight: FontWeight.w900,
                                   letterSpacing: -1,
@@ -149,9 +157,11 @@ class _LoginScreenState extends State<LoginScreen> {
                               SizedBox(height: 51 * gapScale),
                               Text(
                                 'Selamat Datang',
+
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: _ink,
+
                                   fontSize: headlineSize,
                                   fontWeight: FontWeight.w900,
                                   letterSpacing: -1,
@@ -161,147 +171,110 @@ class _LoginScreenState extends State<LoginScreen> {
 
                               const SizedBox(height: 8),
                               const Text(
-
                                 'Masuk ke akun SmartLaundry',
                                 textAlign: TextAlign.center,
-                                style: TextStyle(color: _muted,
-
-                                fontSize: 20),
+                                style: TextStyle(color: _muted, fontSize: 20),
                               ),
 
                               SizedBox(height: 46 * gapScale),
                               const _FieldLabel('Email'),
                               TextFormField(
+                                controller: _emailController,
 
-                              controller: _emailController,
+                                onChanged: _clearCredentialsError,
+                                style: const TextStyle(
+                                  color: _ink,
+                                  fontSize: 19,
+                                ),
 
-                              onChanged:
+                                keyboardType: TextInputType.emailAddress,
+                                textInputAction: TextInputAction.next,
+                                autofillHints: const [AutofillHints.email],
+                                autocorrect: false,
 
-                              _clearCredentialsError,
-                              style: const TextStyle(
-                              color: _ink,
-                              fontSize: 19,
-                              ),
+                                decoration: _fieldDecoration(
+                                  hint: 'nama@email.com',
+                                  icon: Icons.mail_outline,
+                                ),
 
-                              keyboardType:
+                                validator: (value) {
+                                  final email = value?.trim() ?? '';
+                                  if (email.isEmpty) return 'Masukkan email.';
+                                  if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
+                                      .hasMatch(email)) {
+                                    return 'Masukkan alamat email yang valid.';
+                                  }
 
-                              TextInputType.emailAddress,
-                              textInputAction:
-                              TextInputAction.next,
-                              autofillHints: const
-                              [AutofillHints.email],
-                              autocorrect: false,
-
-                              decoration: _fieldDecoration(
-                              hint: 'nama@email.com',
-                              icon: Icons.mail_outline,
-
-                              ),
-
-                              validator: (value) {
-
-                              final email = value?.trim() ??
-                              '';
-                              if (email.isEmpty) return
-                              'Masukkan email.';
-                              if (!RegExp(
-
-                              r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
-                              ).hasMatch(email)) {
-                              return 'Masukkan alamat email yang valid.';
-                              }
-
-                              return null;
-
-                              },
+                                  return null;
+                                },
                               ),
 
                               SizedBox(height: 23 * gapScale),
                               const _FieldLabel('Kata Sandi'),
                               TextFormField(
+                                controller: _passwordController,
 
-                              controller: _passwordController,
+                                onChanged: _clearCredentialsError,
+                                forceErrorText: _credentialsError,
+                                style: const TextStyle(
+                                  color: _ink,
+                                  fontSize: 19,
+                                ),
 
-                              onChanged:
+                                obscureText: _hidePassword,
+                                autofillHints: const [AutofillHints.password],
+                                textInputAction: TextInputAction.done,
+                                autocorrect: false,
+                                enableSuggestions: false,
+                                onFieldSubmitted: (_) => _submit(),
+                                decoration: _fieldDecoration(
+                                  hint: 'password',
 
-                              _clearCredentialsError,
-                              forceErrorText:
-                              _credentialsError,
-                              style: const TextStyle(
-                                color: _ink,
-                              fontSize: 19,
+                                  icon: Icons.lock_outline,
+                                  action: IconButton(
+                                    tooltip: _hidePassword
+                                        ? 'Tampilkan kata sandi'
+                                        : 'Sembunyikan kata sandi',
+                                    onPressed: () => setState(
+                                      () => _hidePassword = !_hidePassword,
+                                    ),
 
-                              ),
+                                    icon: Icon(
+                                      _hidePassword
+                                          ? Icons.visibility_outlined
+                                          : Icons.visibility_off_outlined,
+                                      color: _muted,
+                                    ),
+                                  ),
+                                ),
 
-                              obscureText: _hidePassword,
-                              autofillHints: const
-
-                              [AutofillHints.password],
-                              textInputAction:
-                              TextInputAction.done,
-                              autocorrect: false,
-                              enableSuggestions: false,
-                              onFieldSubmitted: (_) =>
-
-                              _submit(),
-                              decoration: _fieldDecoration(
-                              hint: 'password',
-
-                              icon: Icons.lock_outline,
-                              action: IconButton(
-                              tooltip: _hidePassword
-                              ? 'Tampilkan kata sandi'
-                              : 'Sembunyikan kata sandi',
-                              onPressed: () => setState(
-                              () => _hidePassword =
-                              !_hidePassword,
-                              ),
-
-                              icon: Icon(
-                              _hidePassword
-                              ?
-                              Icons.visibility_outlined
-                              :
-                              Icons.visibility_off_outlined,
-                              color: _muted,
-                              ),
-                              ),
-                              ),
-
-                              validator: (value) =>
-
-                              value == null || value.isEmpty
-                              ? 'Masukkan kata sandi.'
-                              : null,
+                                validator: (value) =>
+                                    value == null || value.isEmpty
+                                    ? 'Masukkan kata sandi.'
+                                    : null,
                               ),
 
                               SizedBox(height: 41 * gapScale),
                               FilledButton(
+                                onPressed: _submit,
 
-                              onPressed: _submit,
+                                style: FilledButton.styleFrom(
+                                  minimumSize: const Size(0, 62),
 
-                              style: FilledButton.styleFrom(
-                              minimumSize: const Size(0, 62),
+                                  backgroundColor: _blue,
+                                  foregroundColor: Colors.white,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
 
-                              backgroundColor: _blue,
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
+                                  textStyle: const TextStyle(
+                                    fontSize: 23,
 
-                              borderRadius:
-                              BorderRadius.circular(16),
-                              ),
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
 
-                              textStyle: const TextStyle(
-
-                              fontSize: 23,
-
-                              fontWeight: FontWeight.w800,
-
-                              ),
-                              ),
-
-                              child: const Text('Masuk'),
-
+                                child: const Text('Masuk'),
                               ),
                             ],
                           ),
@@ -321,21 +294,21 @@ class _LoginScreenState extends State<LoginScreen> {
 
 // A private widget for the field label, used in the login form.
 class _FieldLabel extends StatelessWidget {
-const _FieldLabel(this.label);
-final String label;
+  const _FieldLabel(this.label);
+  final String label;
 
-@override
-Widget build(BuildContext context) {
-return Padding(
-padding: const EdgeInsets.only(bottom: 9),
-child: Text(
-label,
-style: const TextStyle(
-color: _LoginScreenState._ink,
-fontWeight: FontWeight.w800,
-fontSize: 19,
-),
-),
-);
-}
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 9),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: _LoginScreenState._ink,
+          fontWeight: FontWeight.w800,
+          fontSize: 19,
+        ),
+      ),
+    );
+  }
 }
