@@ -5,7 +5,9 @@ import '../widgets/summary_card.dart';
 import '../widgets/transaction_card.dart';
 
 class StaffDashboard extends StatelessWidget {
-  const StaffDashboard({super.key});
+  final VoidCallback onTransaksiBaru;
+
+  const StaffDashboard({super.key, required this.onTransaksiBaru});
   static const List<Map<String, String>> transaksi = [
     {
       'invoice': 'INV-001247',
